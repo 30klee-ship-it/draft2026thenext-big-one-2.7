@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Dynasty — Franchise Mode</title>
+<style>
+:root{--bg:#07111f;--panel:#11243a;--panel2:#172e49;--blue:#2588ff;--gold:#ffc94a;--muted:#a9bad0;--line:#2c4969;--green:#62d69a;--red:#ff6b75}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17375c 0,#07111f 58%);color:#f5f8ff;font-family:Arial,Helvetica,sans-serif}
+header{text-align:center;padding:23px 14px 18px;background:linear-gradient(180deg,#06101d,#102b49);border-bottom:2px solid #2b6ca8}
+header h1{font-size:clamp(30px,6vw,54px);letter-spacing:3px;margin:0;font-weight:1000;text-shadow:0 4px 20px #2588ff88}
+header p{margin:8px 0 0;color:#b8d8ff;font-weight:bold;letter-spacing:2px}
+main{max-width:1200px;margin:auto;padding:18px}.panel{background:linear-gradient(145deg,#142943,#0d1b2e);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h2,h3{margin-top:0}.muted{color:var(--muted)}button,select,input{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;font-size:14px}
+button{background:var(--blue);color:white;cursor:pointer}button:hover{filter:brightness(1.14)}button.secondary{background:#304761}button.gold{background:var(--gold);color:#172235}button.danger{background:#a93848}button:disabled{opacity:.45;cursor:not-allowed}
+select,input{background:#eaf2ff;color:#102038;max-width:100%}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#203954}.tabs button.active{background:var(--gold);color:#162235}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stat{background:#0a192b;border:1px solid #27415f;padding:13px;border-radius:12px}.stat b{display:block;font-size:25px;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #29415f}th{color:#a9cfff}tr:last-child td{border:0}.scroll{overflow:auto}.teamcard{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.badge{display:inline-block;background:#233e5c;border-radius:7px;padding:4px 8px;margin:2px;font-size:12px}.good{color:var(--green)}.bad{color:var(--red)}
+#game{display:none}#view{min-height:250px}.field-note{background:#0a192b;border:1px solid #27415f;padding:12px;border-radius:10px;margin:10px 0}
+#entrance{position:fixed;inset:0;z-index:20;background:#000;display:none;overflow:hidden;text-align:center;isolation:isolate}
+.tunnel{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 8%,#132b49,#010308 58%)}.tunnel:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#050b14 23%,#000 50%,#050b14 77%,#000 100%);opacity:.9}
+#entrance.announcing .tunnel:before{animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.25}}
+.light{position:absolute;top:-15%;width:23%;height:105%;background:linear-gradient(180deg,#eaf7ffcc,transparent);filter:blur(28px);opacity:0}
+#entrance.lights-on .light{opacity:.8;animation:flicker 1s infinite alternate}@keyframes flicker{to{opacity:.35}}
+.light.l{left:8%;transform:rotate(18deg)}.light.r{right:8%;transform:rotate(-18deg)}
+.tunnelTitle{position:relative;z-index:3;padding-top:5vh;font-size:clamp(25px,6vw,65px);font-weight:1000;letter-spacing:4px;text-shadow:0 0 22px #66baff;opacity:0;transition:opacity .6s}
+.tunnelSub{position:relative;z-index:3;color:#d8eaff;font-size:clamp(13px,2.5vw,22px);letter-spacing:3px;font-weight:bold;opacity:0}
+#entrance.lights-on .tunnelTitle,#entrance.lights-on .tunnelSub{opacity:1}
+.runway{position:absolute;bottom:-5%;left:10%;right:10%;height:50%;background:linear-gradient(180deg,#1a2b3e,#080d15);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);border-top:3px solid #8ecbff55;opacity:0}
+#entrance.lights-on .runway{opacity:1}
+.playerLine{position:absolute;z-index:4;bottom:8%;left:50%;transform:translateX(-50%);display:flex;gap:clamp(2px,1.2vw,14px);align-items:flex-end;width:90%;justify-content:center}
+.entrance-player{width:clamp(30px,5.3vw,66px);height:clamp(105px,21vh,190px);position:relative;opacity:0;transform:translateY(-25px) scale(.45);filter:drop-shadow(0 7px 8px #000b)}
+.entrance-player.run{animation:burst 1.15s cubic-bezier(.2,.8,.2,1) both}
+.helmet{height:25%;width:82%;margin:auto;border-radius:48% 48% 22% 22%;background:var(--jersey);border:3px solid #e8f4ff;position:relative}
+.helmet:after{content:"";position:absolute;left:48%;top:40%;width:45%;height:5px;background:#d9e8f7;transform:rotate(12deg);border-radius:5px}
+.uniform-body{height:39%;width:100%;background:linear-gradient(110deg,var(--jersey),#0008);border:2px solid #dceaff;border-radius:12px 12px 5px 5px;position:relative}
+.uniform-body:after{content:attr(data-num);position:absolute;inset:20% 0;text-align:center;font-weight:1000;font-size:clamp(11px,2vw,21px);color:white;text-shadow:0 2px 2px #000}
+.arms{position:absolute;top:27%;left:-19%;right:-19%;height:25%;display:flex;justify-content:space-between;z-index:-1}
+.arms i{display:block;width:22%;height:100%;background:var(--jersey);border:2px solid #dceaff;border-radius:9px;transform:rotate(22deg)}
+.legs{height:36%;display:flex;justify-content:center;gap:8%}.legs i{width:27%;height:100%;background:linear-gradient(90deg,#dce6f1,#65788d);border-radius:5px 5px 9px 9px;transform-origin:top;animation:legs .18s infinite alternate}
+@keyframes legs{to{transform:rotate(30deg)}}@keyframes burst{0%{opacity:0;transform:translateY(-45px) scale(.4)}45%{opacity:1;transform:translateY(8px) scale(1.14)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.smoke{position:absolute;bottom:8%;width:28vw;height:28vw;border-radius:50%;background:#c5e2ff55;filter:blur(38px);opacity:0}
+#entrance.lights-on .smoke{animation:smoke 2.1s infinite alternate}@keyframes smoke{to{transform:translateY(-75px) scale(1.7);opacity:.55}}
+.flame{position:absolute;bottom:8%;width:9vw;height:26vh;opacity:0;filter:blur(2px);background:linear-gradient(0deg,#fff7a0,#ffb000 25%,#ff4b00 58%,transparent);clip-path:polygon(50% 100%,5% 42%,25% 55%,32% 0,58% 48%,78% 12%,100% 100%);transform-origin:bottom;z-index:2}
+.flame.left{left:7%}.flame.right{right:7%}#entrance.flames-on .flame{opacity:.95;animation:flameDance .28s infinite alternate}
+@keyframes flameDance{to{transform:scaleY(1.2) skewX(4deg);filter:blur(4px) brightness(1.3)}}
+#entranceMsg{position:absolute;z-index:5;bottom:2.5%;left:0;right:0;font-size:clamp(14px,2.8vw,26px);font-weight:1000;letter-spacing:2px;text-shadow:0 2px 10px #000;opacity:0}
+#entranceMsg.show{opacity:1}#skip{position:absolute;z-index:7;right:18px;top:18px}
+#ending{display:none;position:fixed;inset:0;background:#030811f2;z-index:30;align-items:center;justify-content:center;text-align:center;padding:16px}
+#ending .panel{max-width:760px;width:100%;min-height:min(650px,95vh);padding:24px 28px 20px;display:flex;flex-direction:column;align-items:stretch;overflow:auto}
+.sad-scene{height:290px;flex:0 0 290px;position:relative;overflow:hidden;border-radius:14px;margin:14px 0 10px;background:linear-gradient(#101b2c,#26364d 56%,#172337 57%,#080f1c);border:1px solid #52647d;isolation:isolate}
+.sad-caption{position:absolute;z-index:6;top:14px;left:5px;right:5px;text-align:center;font-weight:1000;letter-spacing:2px;font-size:clamp(17px,3vw,27px);color:#e5edf8;text-shadow:0 2px 10px #000}
+.sad-player{position:absolute;z-index:3;bottom:22px;width:74px;height:160px;filter:drop-shadow(0 7px 7px #000b);animation:slump 3s ease-in-out infinite;transform-origin:bottom center}
+.sad-player.one{left:calc(50% - 105px);rotate:-7deg}.sad-player.two{left:calc(50% + 28px);rotate:7deg;animation-delay:1s}
+.sad-player .helmet{height:39px;width:62px;margin:auto;background:#52677f;border:3px solid #b9c5d4;border-radius:48% 48% 22% 22%}
+.sad-player .uniform-body{height:62px;margin-top:4px;background:linear-gradient(90deg,#263b55,#526781,#263b55);border:2px solid #aab8ca}
+.sad-player .arms{top:47px}.sad-player .arms i{background:#3d5571;border-color:#9eafc3;height:52px}
+.sad-player .legs{height:48px}.sad-player .legs i{background:linear-gradient(90deg,#b4bfcd,#66788e)}
+.rain{position:absolute;z-index:5;inset:-45% -10% 0;pointer-events:none;background-image:repeating-linear-gradient(103deg,transparent 0 15px,#b8d2ee99 16px,#b8d2ee99 17px,transparent 18px 31px),repeating-linear-gradient(103deg,transparent 0 38px,#d6e5f466 39px,#d6e5f466 40px,transparent 41px 63px);opacity:.65;animation:rainfall .42s linear infinite}
+.sad-ground{position:absolute;bottom:0;left:0;right:0;height:35px;background:linear-gradient(#40536a,#101a29 55%,#050a12);box-shadow:0 -5px 22px #9dbfe544}.sad-ground:before{content:"";position:absolute;left:8%;right:8%;top:-8px;height:18px;border-radius:50%;background:linear-gradient(180deg,#9bbbd455,#15263b);filter:blur(2px)}
+.wet-football{position:absolute;z-index:4;bottom:20px;left:50%;width:66px;height:37px;transform:translateX(-50%) rotate(-24deg);border-radius:55% 48%;background:radial-gradient(ellipse at 32% 22%,#b77a48 0 8%,#75401f 34%,#3c2016 78%);border:2px solid #b7c3d0;box-shadow:0 8px 12px #0009,inset 0 3px 5px #ffffff55;animation:ball-sink 3.5s ease-in-out infinite}
+.wet-football:before{content:"";position:absolute;left:20px;top:2px;width:3px;height:29px;background:#e8edf3;box-shadow:7px 0 #e8edf3,-5px 0 #e8edf3;opacity:.9}.wet-football:after{content:"";position:absolute;left:28px;top:13px;width:10px;height:3px;background:#fff;border-radius:3px;box-shadow:0 0 7px #d9efff}
+@keyframes ball-sink{0%,100%{translate:0 0;rotate:-24deg}50%{translate:0 4px;rotate:-29deg}}
+#ending .sad-scene:after{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,#07101c55,#08111d22 45%,#02071288);box-shadow:inset 0 0 55px #000b}
+#endingText{line-height:1.5;margin:4px auto 0;max-width:540px;color:#c8d5e6}.ending-actions{margin-top:auto;padding-top:18px;display:flex;justify-content:center;position:relative;z-index:8}.ending-actions button{min-width:min(330px,100%);padding:14px 22px}
+@keyframes slump{0%,100%{translate:0 0}50%{translate:0 7px}}@keyframes rainfall{to{transform:translateY(90px)}}
+.bracket-wrap{display:grid;grid-template-columns:repeat(3,minmax(210px,1fr));gap:14px;overflow-x:auto;padding:8px 2px 14px}
+.bracket-round{min-width:210px;background:#0a192b;border:1px solid #29415f;border-radius:13px;padding:12px}
+.bracket-round h3{text-align:center;color:#a9cfff;letter-spacing:1px;font-size:15px}
+.bracket-game{background:#142943;border:1px solid #35516f;border-radius:9px;padding:7px;margin:10px 0 18px}
+.bracket-team{display:flex;justify-content:space-between;gap:8px;padding:8px 5px;border-bottom:1px solid #35516f;font-size:13px}
+.bracket-team:last-of-type{border:0}.bracket-team.winner{color:var(--green);font-weight:bold}.bracket-team b{color:var(--gold)}
+.game-next{text-align:center;color:var(--gold);font-size:10px;font-weight:bold;padding-top:6px}
+
+/* Season awards, trophy cabinet and championship celebration */
+#awardsCeremony,#superBowlWin{display:none;position:fixed;inset:0;z-index:60;overflow:auto;color:#fff;text-align:center;font-family:Arial,sans-serif}
+#awardsCeremony{background:radial-gradient(ellipse at 50% 10%,#8a6941,#30232b 48%,#080b13);padding:18px 12px}
+#awardsCeremony.show{display:flex;align-items:center;justify-content:center;animation:reveal 1s ease}
+.award-stage{width:min(1120px,100%);padding:24px 20px;border:1px solid #c6a96a;border-radius:8px;background:linear-gradient(180deg,#201e25f5,#080c16f8);box-shadow:0 18px 70px #000c;position:relative;overflow:hidden}
+.award-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#d4a94b33,transparent 55%);pointer-events:none}
+.award-venue{position:relative;z-index:1;min-height:185px;margin:12px -5px 18px;padding:22px 12px 0;background:linear-gradient(180deg,#171925,#24202a 58%,#090d16);border:1px solid #63523a;overflow:hidden}
+.award-curtain{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#341d28 0 34px,#4a2833 35px 48px,#251a25 49px 66px);opacity:.72}
+.award-presenter{position:relative;font-size:12px;letter-spacing:2px;color:#e6c77d;text-transform:uppercase}
+.award-podium{position:relative;margin:18px auto 0;width:170px;padding:13px 8px;background:linear-gradient(90deg,#5a3d20,#d6b56d,#604321);border:2px solid #f0d99b;color:#1a1720;font-weight:900}
+.award-audience{position:relative;display:flex;justify-content:center;align-items:end;gap:7px;margin-top:17px;height:42px}
+.award-audience i{display:block;width:25px;height:30px;border-radius:14px 14px 3px 3px;background:linear-gradient(#b7a6a0 0 25%,#252a37 26%);position:relative}
+.award-audience i:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#b58c70;top:-12px;left:4px}
+.award-kicker{color:#ffd66d;letter-spacing:5px;font-weight:900}.award-title{font-size:clamp(30px,6vw,60px);margin:12px 0;text-shadow:0 0 24px #ffd66d88}
+.award-team-photo{margin:18px auto;padding:18px;border-radius:14px;max-width:600px;background:linear-gradient(135deg,var(--team-color,#234),#07101e 72%);border:2px solid #ffffff88;box-shadow:0 10px 30px #0009}
+.award-team-photo .team-players{display:flex;justify-content:center;gap:10px;align-items:end;margin:12px auto 4px}.award-silhouette{width:42px;height:75px;border-radius:18px 18px 7px 7px;background:linear-gradient(var(--team-color),#111);border:2px solid #fff;position:relative;box-shadow:0 0 12px #fff4}.award-silhouette:before{content:"";position:absolute;width:29px;height:25px;border-radius:50% 50% 30% 30%;background:var(--team-color);border:2px solid #fff;top:-23px;left:4px}
+.award-photo-name{font-size:clamp(22px,4vw,36px);font-weight:1000;text-shadow:0 2px 8px #000}.award-sub{color:#d7e6ff;letter-spacing:2px;font-weight:bold}
+.award-reveal{min-height:125px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:18px 0}.award-reveal h2{font-size:clamp(25px,5vw,48px);color:#ffd66d;text-shadow:0 0 20px #ffc94a;margin:8px}.award-reveal p{color:#e3eaf7;line-height:1.5}.award-actions{position:relative;z-index:2;margin-top:12px}
+#superBowlWin{background:radial-gradient(circle,#163b75,#020817);padding:5vh 14px 24px;overflow:auto}
+#superBowlWin.show{display:block;animation:reveal 1s ease}
+#superBowlWin .confetti{position:absolute;inset:-100% 0 0;background-image:radial-gradient(gold 3px,transparent 4px),radial-gradient(white 3px,transparent 4px),radial-gradient(#168bff 3px,transparent 4px);background-size:55px 55px,80px 80px,65px 65px;animation:rain 4s linear infinite;pointer-events:none}
+#superBowlWin .trophy{font-size:clamp(85px,15vw,150px);animation:bounce 1.2s infinite alternate;position:relative;z-index:1}
+#superBowlWin h1{font-size:clamp(32px,6vw,55px);text-shadow:0 0 20px gold;position:relative;z-index:1;margin:6px}
+#superBowlWin h2{font-size:clamp(42px,8vw,76px);color:gold;text-shadow:0 0 25px white;animation:glow 1s infinite alternate;position:relative;z-index:1;margin:0 0 12px}
+#superBowlWin p,#superBowlWin button,#superBowlWin .award-team-photo{position:relative;z-index:1}
+.trophy-case{display:flex;gap:12px;flex-wrap:wrap}.trophy-item{background:linear-gradient(145deg,#273b5b,#101d31);border:1px solid #b99b50;border-radius:12px;padding:12px;min-width:145px;text-align:center}.trophy-item b{display:block;color:#ffd66d;margin-top:5px}.stats-note{color:var(--muted);font-size:13px}
+@keyframes rain{to{transform:translateY(100%)}}@keyframes bounce{to{transform:translateY(-25px) scale(1.1)}}@keyframes glow{to{text-shadow:0 0 40px gold}}@keyframes reveal{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@media(max-width:650px){main{padding:10px}.panel{padding:13px}th,td{padding:7px;font-size:12px}.bracket-wrap{grid-template-columns:repeat(3,minmax(190px,1fr))}#ending .panel{padding:16px}.sad-scene{height:245px;flex-basis:245px}}
+</style>
+</head>
+<body>
+<header><h1>🏈 NFL DYNASTY</h1><p>BUILD YOUR OWN TEAM. OWN THE LEAGUE.</p></header>
+<main>
+<section id="setup" class="panel">
+<h2>Start Your Dynasty</h2><p class="muted">Choose your franchise, then watch your team run out of the tunnel.</p>
+<div class="row"><select id="teamPick" aria-label="Choose your team"></select><button onclick="startGame()">START DYNASTY</button></div>
+</section>
+<section id="game">
+<div class="panel teamcard"><div><div class="muted">YOUR FRANCHISE</div><h2 id="teamName">Team</h2><div id="record">0-0</div></div>
+<div class="statgrid" style="flex:1"><div class="stat">Week<b id="weekStat">0 / 18</b></div><div class="stat">Team OVR<b id="ovrStat">75</b></div><div class="stat">Playoff chance<b id="oddsStat">50%</b></div></div></div>
+<nav class="tabs" id="tabs"></nav><section id="view" class="panel"></section>
+</section>
+</main>
+<div id="entrance"><div class="tunnel"><div class="light l"></div><div class="light r"></div><div class="smoke" style="left:-5%"></div><div class="smoke" style="right:-5%"></div></div>
+<div class="tunnelTitle">IT'S GAMEDAY</div><div class="tunnelSub" id="entranceTeam">YOUR TEAM</div><div class="runway"></div><div class="flame left"></div><div class="flame right"></div>
+<div class="playerLine" id="playerLine"></div><div id="entranceMsg">THE ROAD TO THE SUPER BOWL STARTS NOW</div><button id="skip" class="secondary" onclick="finishEntrance()">SKIP INTRO</button></div>
+<div id="ending"><div class="panel"><h1 id="endingTitle">SEASON OVER</h1><div class="sad-scene"><div class="sad-caption" id="sadCaption">YOU'LL GET IT NEXT SEASON</div>
+<div class="sad-player one"><div class="helmet"></div><div class="arms"><i></i><i></i></div><div class="uniform-body"></div><div class="legs"><i></i><i></i></div></div>
+<div class="sad-player two"><div class="helmet"></div><div class="arms"><i></i><i></i></div><div class="uniform-body"></div><div class="legs"><i></i><i></i></div></div><div class="wet-football" aria-label="A rain-soaked football"></div><div class="sad-ground"></div><div class="rain"></div></div>
+<p id="endingText"></p><div class="ending-actions"><button class="gold" onclick="nextSeason()">CONTINUE TO NEXT SEASON</button></div></div></div>
+<div id="awardsCeremony" aria-live="polite"><div class="award-stage"><div class="award-kicker">🏈 THE NFL DYNASTY AWARDS 🏈</div><h1 class="award-title">SEASON AWARDS</h1><div class="award-venue"><div class="award-curtain"></div><div class="award-presenter">Annual League Honors · Live from the Grand Ballroom</div><div class="award-podium">🏆 NFL DYNASTY</div><div class="award-audience"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div id="awardTeamPhoto" class="award-team-photo" style="display:none"></div><div id="awardReveal" class="award-reveal"><p>Welcome to tonight's award ceremony!</p></div><div class="award-actions"><button id="awardNext" class="gold" onclick="advanceAwards()">BEGIN CEREMONY</button> <button class="secondary" onclick="skipAwards()">SKIP CEREMONY</button></div></div></div>
+<div id="superBowlWin"><div class="confetti"></div><div class="trophy">🏆</div><h1>SUPER BOWL</h1><h2>CHAMPIONS!</h2><p>🏈 YOU ARE THE BEST IN THE LEAGUE! 🏈</p><div id="championTeamPhoto" class="award-team-photo"></div><p id="championMessage">YOUR TEAM ARE THE SUPER CHAMPIONS!</p><button class="gold" onclick="nextSeason()">CONTINUE TO NEXT SEASON</button></div>
+<script>
+"use strict";
+const TEAM_DATA=[
+["Arizona Cardinals","ARI","#97233f"],["Atlanta Falcons","ATL","#a71930"],["Baltimore Ravens","BAL","#241773"],["Buffalo Bills","BUF","#00338d"],
+["Carolina Panthers","CAR","#0085ca"],["Chicago Bears","CHI","#0b162a"],["Cincinnati Bengals","CIN","#fb4f14"],["Cleveland Browns","CLE","#311d00"],
+["Dallas Cowboys","DAL","#003594"],["Denver Broncos","DEN","#fb4f14"],["Detroit Lions","DET","#0076b6"],["Green Bay Packers","GB","#203731"],
+["Houston Texans","HOU","#03202f"],["Indianapolis Colts","IND","#002c5f"],["Jacksonville Jaguars","JAX","#006778"],["Kansas City Chiefs","KC","#e31837"],
+["Las Vegas Raiders","LV","#a5acaf"],["Los Angeles Chargers","LAC","#0080c6"],["Los Angeles Rams","LAR","#003594"],["Miami Dolphins","MIA","#008e97"],
+["Minnesota Vikings","MIN","#4f2683"],["New England Patriots","NE","#002244"],["New Orleans Saints","NO","#d3bc8d"],["New York Giants","NYG","#0b2265"],
+["New York Jets","NYJ","#125740"],["Philadelphia Eagles","PHI","#004c54"],["Pittsburgh Steelers","PIT","#ffb612"],["San Francisco 49ers","SF","#aa0000"],
+["Seattle Seahawks","SEA","#002244"],["Tampa Bay Buccaneers","TB","#d50a0a"],["Tennessee Titans","TEN","#0c2340"],["Washington Commanders","WAS","#5a1414"]
+];
+const POSITIONS=["QB","RB","WR","WR","TE","OL","OL","OL","OL","DL","DL","DL","LB","LB","LB","CB","CB","CB","S","S","K","P"];
+const FIRST=["Alex","Jordan","Marcus","Dylan","Cameron","Tyler","Jayden","Evan","Noah","Malik","Chris","Devin","Logan","Jalen","Mason","Trey","Caleb","Isaiah"];
+const LAST=["Smith","Brown","Jones","Miller","Davis","Wilson","Taylor","Anderson","Thomas","Jackson","White","Harris","Martin","Thompson","Garcia","Robinson"];
+const $=id=>document.getElementById(id);
+let league=[],state=null,activeTab="Home",audioCtx=null,crowdNodes=[],sadTimer=null,entranceTimers=[];
+function rand(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function makePlayer(pos,index,teamIndex){let first=FIRST[(index*3+teamIndex*5)%FIRST.length],last=LAST[(index*7+teamIndex*2)%LAST.length];return{id:`${teamIndex}-${index}-${Math.random().toString(36).slice(2,7)}`,name:`${first} ${last}`,pos,ovr:rand(62,88),number:rand(1,99),rookie:Math.random()<.18}}
+const STAR_PLAYERS={
+  "Dallas Cowboys":[["CeeDee Lamb","WR",95],["Dak Prescott","QB",90],["Micah Parsons","LB",96],["Trevon Diggs","CB",88],["Jake Ferguson","TE",85]],
+  "Kansas City Chiefs":[["Patrick Mahomes","QB",99],["Travis Kelce","TE",94],["Chris Jones","DL",94],["Isiah Pacheco","RB",86]],
+  "Philadelphia Eagles":[["Jalen Hurts","QB",94],["A.J. Brown","WR",96],["DeVonta Smith","WR",91],["Lane Johnson","OL",93]],
+  "San Francisco 49ers":[["Brock Purdy","QB",90],["Christian McCaffrey","RB",97],["George Kittle","TE",94],["Nick Bosa","DL",96]],
+  "Baltimore Ravens":[["Lamar Jackson","QB",98],["Derrick Henry","RB",95],["Roquan Smith","LB",93],["Mark Andrews","TE",91]],
+  "Buffalo Bills":[["Josh Allen","QB",98],["James Cook","RB",89],["Khalil Shakir","WR",87],["Greg Rousseau","DL",88]],
+  "Cincinnati Bengals":[["Joe Burrow","QB",96],["Ja'Marr Chase","WR",98],["Tee Higgins","WR",91],["Trey Hendrickson","DL",95]],
+  "Detroit Lions":[["Jared Goff","QB",91],["Amon-Ra St. Brown","WR",96],["Penei Sewell","OL",97],["Aidan Hutchinson","DL",94]],
+  "Miami Dolphins":[["Tua Tagovailoa","QB",88],["Tyreek Hill","WR",97],["Jaylen Waddle","WR",93],["De'Von Achane","RB",91]],
+  "Green Bay Packers":[["Jordan Love","QB",91],["Josh Jacobs","RB",92],["Jayden Reed","WR",89],["Xavier McKinney","S",92]],
+  "Los Angeles Rams":[["Matthew Stafford","QB",90],["Puka Nacua","WR",97],["Cooper Kupp","WR",91],["Aaron Donald","DL",99]],
+  "New York Jets":[["Aaron Rodgers","QB",87],["Garrett Wilson","WR",94],["Breece Hall","RB",92]],
+  "Pittsburgh Steelers":[["T.J. Watt","LB",98],["Minkah Fitzpatrick","S",93],["George Pickens","WR",90],["Russell Wilson","QB",86]],
+  "Houston Texans":[["C.J. Stroud","QB",94],["Nico Collins","WR",94],["Will Anderson Jr.","DL",93],["Danielle Hunter","DL",93]],
+  "Los Angeles Chargers":[["Justin Herbert","QB",95],["Keenan Allen","WR",91],["Derwin James","S",94],["Rashawn Slater","OL",93]],
+  "Atlanta Falcons":[["Bijan Robinson","RB",96],["Drake London","WR",93],["Jessie Bates III","S",94]],
+  "Chicago Bears":[["Caleb Williams","QB",88],["DJ Moore","WR",92],["Montez Sweat","DL",91]],
+  "Indianapolis Colts":[["Jonathan Taylor","RB",94],["Michael Pittman Jr.","WR",90],["DeForest Buckner","DL",93]],
+  "Jacksonville Jaguars":[["Trevor Lawrence","QB",90],["Travis Etienne Jr.","RB",89],["Josh Hines-Allen","DL",93]],
+  "Minnesota Vikings":[["Justin Jefferson","WR",99],["Jordan Addison","WR",90],["T.J. Hockenson","TE",91]],
+  "New Orleans Saints":[["Alvin Kamara","RB",91],["Chris Olave","WR",93],["Demario Davis","LB",90]],
+  "Seattle Seahawks":[["DK Metcalf","WR",93],["Kenneth Walker III","RB",90],["Devon Witherspoon","CB",92]],
+  "Tampa Bay Buccaneers":[["Baker Mayfield","QB",91],["Mike Evans","WR",95],["Chris Godwin","WR",91]],
+  "Washington Commanders":[["Jayden Daniels","QB",94],["Terry McLaurin","WR",93],["Jonathan Allen","DL",90]],
+  "Denver Broncos":[["Patrick Surtain II","CB",98],["Courtland Sutton","WR",90],["Nik Bonitto","LB",91]],
+  "Cleveland Browns":[["Myles Garrett","DL",99],["Denzel Ward","CB",94],["Nick Chubb","RB",91]],
+  "Las Vegas Raiders":[["Maxx Crosby","DL",97],["Davante Adams","WR",94],["Brock Bowers","TE",93]],
+  "New England Patriots":[["Christian Gonzalez","CB",91],["Rhamondre Stevenson","RB",88],["Drake Maye","QB",89]],
+  "New York Giants":[["Dexter Lawrence","DL",95],["Malik Nabers","WR",94],["Brian Burns","DL",92]],
+  "Arizona Cardinals":[["Kyler Murray","QB",90],["Marvin Harrison Jr.","WR",92],["Budda Baker","S",91]],
+  "Carolina Panthers":[["Derrick Brown","DL",91],["Jaycee Horn","CB",90],["Bryce Young","QB",85]],
+  "Tennessee Titans":[["Jeffery Simmons","DL",93],["Tony Pollard","RB",88],["Calvin Ridley","WR",90]]
+};
+const BROWNS_ACTIVE_STARTERS=[
+  ["Shedeur Sanders","QB",88,2],
+  ["Quinshon Judkins","RB",87,10],
+  ["Jerry Jeudy","WR",88,3],
+  ["KC Concepcion Jr.","WR",84,1],
+  ["Harold Fannin Jr.","TE",86,44],
+  ["Spencer Fano","OL",84,55],
+  ["Zion Johnson","OL",83,77],
+  ["Elgton Jenkins","OL",86,74],
+  ["Austin Barber","OL",78,58],
+  ["Tytus Howard","OL",82,71],
+  ["Denzel Ward","CB",92,21],
+  ["Grant Delpit","S",84,9]
+];
+function initPlayerStats(player){player.stats=player.stats||{passYds:0,passTD:0,rushYds:0,rushTD:0,recYds:0,recTD:0,receptions:0,tackles:0,sacks:0,ints:0};return player}
+function awardPlayerStats(team){team.roster.forEach(p=>{initPlayerStats(p);let st=p.stats;switch(p.pos){case "QB":st.passYds+=rand(140,330);st.passTD+=rand(0,3);st.rushYds+=rand(0,35);break;case "RB":st.rushYds+=rand(25,115);st.rushTD+=Math.random()<.32?1:0;st.receptions+=rand(0,4);st.recYds+=rand(0,38);break;case "WR":case "TE":st.receptions+=rand(1,8);st.recYds+=rand(15,115);st.recTD+=Math.random()<.28?1:0;break;default:st.tackles+=rand(1,9);if(["DL","LB"].includes(p.pos))st.sacks+=Math.random()<.22?1:0;if(["CB","S"].includes(p.pos))st.ints+=Math.random()<.10?1:0;}})}
+function playerMvpScore(p){let x=p.stats||{};return (x.passYds||0)/35+(x.passTD||0)*18+(x.rushYds||0)/12+(x.rushTD||0)*18+(x.recYds||0)/18+(x.recTD||0)*18+(x.receptions||0)*1.3+(x.tackles||0)*1.1+(x.sacks||0)*12+(x.ints||0)*17}
+function allPlayers(){return league.flatMap(t=>t.roster.map(p=>({player:p,team:t}))).filter(x=>x.player.stats)}
+function calculateSeasonAwards(){let players=allPlayers(),off=p=>["QB","RB","WR","TE"].includes(p.pos),offScore=p=>{let x=p.stats||{};return (x.passYds||0)/30+(x.passTD||0)*22+(x.rushYds||0)/10+(x.rushTD||0)*22+(x.recYds||0)/12+(x.recTD||0)*22+(x.receptions||0)*1.5},defScore=p=>{let x=p.stats||{};return (x.tackles||0)*1.5+(x.sacks||0)*16+(x.ints||0)*22},best=(arr,score)=>arr.slice().sort((a,b)=>score(b.player)-score(a.player))[0]||null,hasStats=(x,score)=>score(x.player)>0,rookieOff=players.filter(x=>x.player.rookie&&off(x.player)&&hasStats(x,offScore)),rookieDef=players.filter(x=>x.player.rookie&&!off(x.player)&&hasStats(x,defScore)),fallbackOff=players.filter(x=>off(x.player)&&hasStats(x,offScore)),fallbackDef=players.filter(x=>!off(x.player)&&hasStats(x,defScore)),coaches=standings().slice().sort((a,b)=>b.w-a.w||(b.pf-b.pa)-(a.pf-a.pa));return {mvp:players.slice().sort((a,b)=>playerMvpScore(b.player)-playerMvpScore(a.player))[0]||null,coach:coaches[0]||null,opoy:best(players.filter(x=>off(x.player)),offScore),dpoy:best(players.filter(x=>!off(x.player)),defScore),oroy:best(rookieOff.length?rookieOff:fallbackOff,offScore),droy:best(rookieDef.length?rookieDef:fallbackDef,defScore)}}
+function teamPhotoMarkup(team){return `<div class="award-photo-name">${team.name.toUpperCase()}</div><div class="award-sub">OFFICIAL TEAM PHOTO · SEASON ${state.season}</div><div class="team-players">${Array.from({length:Math.min(9,team.roster.length)},(_,i)=>`<span class="award-silhouette" style="--team-color:${team.color}"></span>`).join("")}</div>`}
+function addTrophy(title,detail,icon="🏆"){if(!state.trophies)state.trophies=[];if(!state.trophies.some(x=>x.season===state.season&&x.title===title))state.trophies.push({title,detail,icon,season:state.season})}
+function renderTrophyCase(){let ts=state.trophies||[];return `<h3>🏆 Trophy Case</h3>${ts.length?`<div class="trophy-case">${ts.map(x=>`<div class="trophy-item"><span style="font-size:30px">${x.icon}</span><b>${x.title}</b><small>${x.detail} · ${x.season}</small></div>`).join("")}</div>`:`<p class="muted">Your trophy case is empty. Win awards and championships to fill it.</p>`}`}
+function renderPlayerStats(){let rows=allPlayers().sort((a,b)=>playerMvpScore(b.player)-playerMvpScore(a.player)).slice(0,30);return `<h2>League Player Stats</h2><p class="stats-note">Season production is simulated each week. MVP is determined by the strongest overall statistical season.</p><div class="scroll"><table><thead><tr><th>Player</th><th>Team</th><th>Pos</th><th>Pass Yds</th><th>Pass TD</th><th>Rush Yds</th><th>Rec Yds</th><th>TD</th><th>Tkl</th><th>Sacks</th><th>INT</th></tr></thead><tbody>${rows.map(({player:p,team:t})=>`<tr><td>${p.name}</td><td>${t.abbr}</td><td>${p.pos}</td><td>${p.stats.passYds}</td><td>${p.stats.passTD}</td><td>${p.stats.rushYds}</td><td>${p.stats.recYds}</td><td>${p.stats.passTD+p.stats.rushTD+p.stats.recTD}</td><td>${p.stats.tackles}</td><td>${p.stats.sacks}</td><td>${p.stats.ints}</td></tr>`).join("")}</tbody></table></div>`}
+function createLeague(){league=TEAM_DATA.map((d,i)=>{let roster;
+  if(d[0]==="Cleveland Browns"){
+    roster=BROWNS_ACTIVE_STARTERS.map((p,k)=>({id:`browns-starter-${k}`,name:p[0],pos:p[1],ovr:p[2],number:p[3],status:"Active Starter"}));
+  }else{
+    roster=POSITIONS.map((p,j)=>makePlayer(p,j,i));for(let j=22;j<53;j++)roster.push(makePlayer(["WR","RB","CB","LB","OL","DL"][j%6],j,i));
+    let usedStarSlots=new Set();(STAR_PLAYERS[d[0]]||[]).forEach((s,k)=>{let [name,pos,ovr]=s;let slot=roster.findIndex((p,idx)=>p.pos===pos&&!usedStarSlots.has(idx));if(slot>=0){usedStarSlots.add(slot);roster[slot]={id:`star-${i}-${k}`,name,pos,ovr,number:rand(1,99)};}});
+    // Every franchise starts with a 12-player active lineup.
+    let namedStars=new Set((STAR_PLAYERS[d[0]]||[]).map(player=>player[0]));
+    roster=[...roster.filter(p=>namedStars.has(p.name)),...roster.filter(p=>!namedStars.has(p.name))].slice(0,12).map(p=>({...p,status:"Active Starter"}));
+  }
+  roster.forEach(initPlayerStats);return{id:i,name:d[0],abbr:d[1],color:d[2],w:0,l:0,pf:0,pa:0,roster,strength:0,schedule:[]}});league.forEach(t=>updateStrength(t));buildSchedule()}
+function updateStrength(t){let sorted=[...t.roster].sort((a,b)=>b.ovr-a.ovr);let core=sorted.slice(0,22);t.strength=Math.round(core.reduce((s,p)=>s+p.ovr,0)/core.length);return t.strength}
+function standings(){return [...league].sort((a,b)=>b.w-a.w||a.l-b.l||b.pf-a.pf||b.strength-a.strength)}
+function buildSchedule(){for(let week=0;week<18;week++){let ids=Array.from({length:32},(_,i)=>i).sort(()=>Math.random()-.5);for(let j=0;j<32;j+=2){let a=league[ids[j]],b=league[ids[j+1]];a.schedule[week]=b.id;b.schedule[week]=a.id}}}
+function ensureAudio(){if(!audioCtx){let AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC()}if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume()}
+function tone(freq,duration,gain=0.04,type="sine"){if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+duration)}
+function crowdStart(){ensureAudio();crowdStop();if(!audioCtx)return;let buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.25;let source=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();source.buffer=buffer;source.loop=true;filter.type="lowpass";filter.frequency.value=650;gain.gain.value=.12;source.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);source.start();crowdNodes=[source,gain]}
+function crowdStop(){if(crowdNodes.length){try{crowdNodes[0].stop()}catch(e){}crowdNodes=[]}}
+function cheerBurst(){ensureAudio();for(let i=0;i<12;i++)setTimeout(()=>tone(rand(220,660),.25,.025,"triangle"),i*55)}
+function maleReporter(text,done){if(!("speechSynthesis"in window)){if(done)done();return}const speech=new SpeechSynthesisUtterance(text);speech.lang="en-US";const voices=window.speechSynthesis.getVoices();const maleVoice=voices.find(voice=>/david|mark|james|guy|daniel|eric|alex|fred|male/i.test(voice.name)&&/^en/i.test(voice.lang))||voices.find(voice=>/^en-US/i.test(voice.lang)&&!/female|zira|samantha|victoria|aria|jenny/i.test(voice.name));if(maleVoice)speech.voice=maleVoice;speech.pitch=1.08;speech.rate=1.02;speech.volume=1;speech.onend=()=>done&&done();window.speechSynthesis.cancel();window.speechSynthesis.speak(speech)}
+function speak(text){maleReporter(text)}
+function stopAllSound(){crowdStop();if(audioCtx){try{audioCtx.close()}catch(e){}audioCtx=null}if("speechSynthesis"in window)speechSynthesis.cancel();if(sadTimer){clearInterval(sadTimer);sadTimer=null}entranceTimers.forEach(clearTimeout);entranceTimers=[]}
+function populateTeamPicker(){ $("teamPick").innerHTML=TEAM_DATA.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join("")}
+function startGame(){stopAllSound();ensureAudio();createLeague();let chosen=Number($("teamPick").value);state={team:chosen,week:0,season:2026,phase:"regular",playoff:null,champion:null,eliminated:false,lastEnding:null,awardsDone:false,awards:null,trophies:[]};$("setup").style.display="none";$("game").style.display="block";activeTab="Home";startEntrance()}
+function startEntrance(){stopAllSound();$("entrance").style.display="block";$("entrance").className="announcing";$("entranceTeam").textContent=league[state.team].name.toUpperCase();$("playerLine").innerHTML="";$("entranceMsg").classList.remove("show");$("entranceMsg").textContent="WELCOME TO "+league[state.team].name.toUpperCase()+" FOOTBALL!";
+maleReporter("LADIES AND GENTLEMEN! ARE YOU READY?! Make some noise! Here come YOUR "+league[state.team].name.toUpperCase()+"! LET’S GO!",()=>{crowdStart();cheerBurst()});entranceTimers.push(setTimeout(()=>{$("entrance").classList.add("lights-on")},2400));entranceTimers.push(setTimeout(()=>{$("entrance").classList.add("flames-on");crowdStart();cheerBurst();spawnPlayers()},4800));entranceTimers.push(setTimeout(()=>{$("entranceMsg").classList.add("show")},5700));entranceTimers.push(setTimeout(finishEntrance,10500))}
+function spawnPlayers(){let nums=["4","17","28","13","7","11","22"];let colors=league[state.team].color;nums.forEach((n,i)=>{let p=document.createElement("div");p.className="entrance-player";p.style.setProperty("--jersey",colors);p.innerHTML=`<div class="helmet"></div><div class="arms"><i></i><i></i></div><div class="uniform-body" data-num="${n}"></div><div class="legs"><i></i><i></i></div>`;$("playerLine").appendChild(p);setTimeout(()=>p.classList.add("run"),i*270)})}
+function finishEntrance(){entranceTimers.forEach(clearTimeout);entranceTimers=[];$("entrance").style.display="none";crowdStop();if("speechSynthesis"in window)speechSynthesis.cancel();render()}
+function changeTeam(){if(!state)return;if(!confirm("Change your franchise? Your current season will restart with the new team."))return;stopAllSound();$("ending").style.display="none";$("game").style.display="none";$("setup").style.display="block";populateTeamPicker();$("teamPick").value=String(state.team);$("teamPick").focus()}
+function nextSeason(){stopSadMusic();stopAllSound();$("ending").style.display="none";$("superBowlWin").classList.remove("show");$("awardsCeremony").classList.remove("show");state.season++;state.week=0;state.phase="regular";state.playoff=null;state.champion=null;state.eliminated=false;state.lastEnding=null;state.awardsDone=false;state.awards=null;league.forEach(t=>{t.roster.forEach(p=>{p.rookie=false;p.stats={passYds:0,passTD:0,rushYds:0,rushTD:0,recYds:0,recTD:0,receptions:0,tackles:0,sacks:0,ints:0}});t.w=0;t.l=0;t.pf=0;t.pa=0;t.roster.forEach(p=>{if(Math.random()<.12)p.ovr=Math.min(99,p.ovr+1);else if(Math.random()<.1)p.ovr=Math.max(50,p.ovr-1)});updateStrength(t)});buildSchedule();activeTab="Home";render()}
+function playoffChance(){if(state.week===0)return 50;let rows=standings(),rank=rows.findIndex(t=>t.id===state.team)+1,me=league[state.team],winRate=me.w/state.week,leagueRate=rows.reduce((s,t)=>s+t.w,0)/(32*state.week);let relative=(winRate-leagueRate)*32;let rankBoost=(16.5-rank)*1.15;return Math.max(1,Math.min(99,Math.round(50+relative+rankBoost+1)))}
+function simulateWeek(){if(state.phase!=="regular"||state.week>=18)return;let weekIndex=state.week,played=new Set();league.forEach(t=>{if(played.has(t.id))return;let opp=league[t.schedule[weekIndex]];if(!opp||played.has(opp.id))return;played.add(t.id);played.add(opp.id);let prob=Math.max(.12,Math.min(.88,.5+(t.strength-opp.strength)*.012+(t.id===state.team?-.01:opp.id===state.team?.01:0)));let aWins=Math.random()<prob;let winner=aWins?t:opp,loser=aWins?opp:t;let winningScore=rand(20,38),losingScore=rand(7,winningScore-1);winner.w++;loser.l++;winner.pf+=winningScore;winner.pa+=losingScore;loser.pf+=losingScore;loser.pa+=winningScore});league.forEach(awardPlayerStats);state.week++;if(state.week===18)state.phase="completed";render()}
+function renderHome(){let t=league[state.team],next=state.week<18?league[t.schedule[state.week]]:null;return `<h2>${t.name}</h2><p class="muted">Season ${state.season} · ${state.phase==="regular"?"Regular season":state.phase}</p><div class="statgrid"><div class="stat">Record<b>${t.w}-${t.l}</b></div><div class="stat">Team OVR<b>${updateStrength(t)}</b></div><div class="stat">League rank<b>#${standings().findIndex(x=>x.id===t.id)+1}</b></div><div class="stat">Playoff chance<b>${playoffChance()}%</b></div></div>${next?`<div class="field-note"><b>Week ${state.week+1} matchup</b><p>${t.name} vs. ${next.name}</p><button onclick="simulateWeek()">SIMULATE WEEK ${state.week+1}</button></div>`:state.phase==="completed"?`<div class="field-note"><b>Regular season complete.</b><p>The season awards ceremony happens before the playoffs.</p><button class="gold" onclick="startAwardsCeremony()">SEASON AWARDS CEREMONY</button></div>`:`<p>Playoff bracket is underway. Open the Playoffs tab.</p>`}<div class="panel">${renderTrophyCase()}</div><div class="row"><button class="secondary" onclick="changeTeam()">CHANGE TEAM</button></div>`}
+function renderStandings(){return `<h2>League Standings</h2><p class="muted">All 32 teams are sorted from best record to worst record. The top seven teams with winning records qualify.</p><div class="scroll"><table><thead><tr><th>Rank</th><th>Team</th><th>W</th><th>L</th><th>PF</th><th>PA</th><th>OVR</th></tr></thead><tbody>${standings().map((t,i)=>`<tr><td>${i+1}</td><td>${t.id===state.team?"⭐ ":""}${t.name}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.strength}</td></tr>`).join("")}</tbody></table></div>`}
+function renderSchedule(){let t=league[state.team];return `<h2>${t.name} — 18-Game Schedule</h2>${t.schedule.map((id,i)=>`<div class="line"><span>Week ${i+1} vs. ${league[id].name}</span><span>${i<state.week?`<b class="${t.w>t.l?'good':'muted'}">PLAYED</b>`:"UPCOMING"}</span></div>`).join("")}`}
+function renderRoster(){let t=league[state.team];return `<h2>${t.name} Roster</h2><p class="muted">${t.roster.length} players · 12-player active lineup. Edit ratings or cut players.</p><div class="scroll"><table><thead><tr><th>Player</th><th>Pos</th><th>OVR</th><th>Action</th></tr></thead><tbody>${t.roster.map(p=>`<tr><td>#${p.number} ${p.name}${p.status?` <span class="badge">${p.status}</span>`:""}</td><td>${p.pos}</td><td>${p.ovr}</td><td><button class="secondary" onclick="editPlayer('${p.id}')">EDIT</button> <button class="danger" onclick="cutPlayer('${p.id}')">CUT</button></td></tr>`).join("")}</tbody></table></div>`}
+function editPlayer(id){let p=league[state.team].roster.find(x=>x.id===id);if(!p)return;let name=prompt("Player name:",p.name);if(name===null)return;let ovr=prompt("Player OVR (50-99):",p.ovr);if(ovr===null)return;p.name=name.trim()||p.name;p.ovr=Math.max(50,Math.min(99,Number(ovr)||p.ovr));updateStrength(league[state.team]);render()}
+function cutPlayer(id){let t=league[state.team];if(t.roster.length<=12){alert("Your roster is limited to 12 active players. Trade or edit your lineup instead.");return}if(!confirm("Cut this player?"))return;t.roster=t.roster.filter(p=>p.id!==id);updateStrength(t);render()}
+function renderTrades(){
+ let others=league.filter(t=>t.id!==state.team);
+ return `<h2>TRADE CENTER</h2>
+ <p class="muted">You can only offer players who are on YOUR roster. Choose an opposing team and the player you want back; the other team can only receive the player you offer.</p>
+ <div class="row"><label>Trade with</label><select id="tradeTeam" onchange="updateTradePlayers()">${others.map(t=>`<option value="${t.id}">${t.name}</option>`).join("")}</select></div>
+ <p>Player you want from the other team</p><select id="wantPlayer" style="width:100%"></select>
+ <p>YOUR player to trade (only players on your roster)</p><select id="offerPlayer" style="width:100%">${league[state.team].roster.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${p.id}">${p.name} · ${p.pos} · ${p.ovr} OVR</option>`).join("")}</select>
+ <div class="field-note"><b>Trade acceptance rules</b><p>Within 5 OVR points: <b class="good">35% chance</b></p><p>6 or more OVR points apart: <b>20% chance</b></p><p class="muted">No rating difference makes a trade automatically ineligible. Even uneven trades can be accepted, but they are less likely.</p></div>
+ <div class="row"><button onclick="makeTrade()">PROPOSE TRADE</button><span id="tradeResult" class="muted"></span></div>`;
+}
+function updateTradePlayers(){
+ let team=league[Number($("tradeTeam").value)];
+ $("wantPlayer").innerHTML=team.roster.slice().sort((a,b)=>b.ovr-a.ovr).map(p=>`<option value="${p.id}">${p.name} · ${p.pos} · ${p.ovr} OVR</option>`).join("");
+}
+function makeTrade(){
+ let other=league[Number($("tradeTeam").value)];
+ let myTeam=league[state.team];
+ let wanted=other.roster.find(p=>p.id===$("wantPlayer").value);
+ // Only players currently on the user's own roster may be offered.
+ let offered=myTeam.roster.find(p=>p.id===$("offerPlayer").value);
+ let result=$("tradeResult");
+ if(!wanted||!offered||!result){if(result)result.textContent="You can only offer a player from your own roster.";return;}
+ let difference=Math.abs(offered.ovr-wanted.ovr);
+ let chance=difference<=5?.35:.20;
+ if(Math.random()<chance){
+   other.roster=other.roster.filter(p=>p.id!==wanted.id);
+   league[state.team].roster=league[state.team].roster.filter(p=>p.id!==offered.id);
+   league[state.team].roster.push(wanted);other.roster.push(offered);
+   updateStrength(other);updateStrength(league[state.team]);
+   result.textContent=`TRADE ACCEPTED! ${wanted.name} (${wanted.ovr} OVR) joins your team for ${offered.name} (${offered.ovr} OVR).`;
+   result.className="good";
+ }else{
+   result.textContent=`TRADE DECLINED. ${other.name} turned down ${offered.name} for ${wanted.name}. The offer had a ${Math.round(chance*100)}% acceptance chance.`;
+   result.className="bad";
+ }
+}
+function showEnding(title,caption,detail){stopAllSound();$("endingTitle").textContent=title;$("sadCaption").textContent=caption;$("endingText").textContent=detail;$("ending").style.display="flex";if(title!=="SUPER BOWL CHAMPIONS")startSadMusic()}
+let sadMusicPlaying=false;
+function startSadMusic(){ensureAudio();if(!audioCtx)return;const notes=[261.63,329.63,392.00,220.00,261.63,329.63,196.00,246.94,293.66,174.61,220.00,261.63];let index=0;sadMusicPlaying=true;function playNote(){if(!sadMusicPlaying||!audioCtx)return;const oscillator=audioCtx.createOscillator(),gain=audioCtx.createGain();oscillator.type="sine";oscillator.frequency.value=notes[index];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.linearRampToValueAtTime(.12,audioCtx.currentTime+.3);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+2);oscillator.connect(gain);gain.connect(audioCtx.destination);oscillator.start();oscillator.stop(audioCtx.currentTime+2);index=(index+1)%notes.length;sadTimer=setTimeout(playNote,1400)}playNote()}
+function stopSadMusic(){sadMusicPlaying=false;if(sadTimer){clearTimeout(sadTimer);sadTimer=null}}
+let awardStage=0,awardTimers=[],awardMusicInterval=null;
+function clearAwardTimers(){awardTimers.forEach(clearTimeout);awardTimers=[];if(awardMusicInterval){clearInterval(awardMusicInterval);awardMusicInterval=null}}
+function happyMusic(){ensureAudio();if(!audioCtx)return;let seq=[523.25,659.25,783.99,1046.5,783.99,880,1046.5,1318.5],i=0;let play=()=>{if(!audioCtx)return;let f=seq[i%seq.length];tone(f,.34,.055,"triangle");tone(f/2,.42,.025,"sine");i++};play();awardMusicInterval=setInterval(play,360);awardTimers.push(setTimeout(()=>{if(awardMusicInterval){clearInterval(awardMusicInterval);awardMusicInterval=null}},18000))}
+function applause(){ensureAudio();if(!audioCtx)return;let duration=1.8,buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*duration,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++){let pulse=Math.random()<.12?1:Math.random()*.25;data[i]=(Math.random()*2-1)*pulse}let src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=buffer;filter.type="highpass";filter.frequency.value=900;gain.gain.value=.22;src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start()}
+function drumroll(){ensureAudio();if(!audioCtx)return;let end=audioCtx.currentTime+3.2;let tick=()=>{if(!audioCtx||audioCtx.currentTime>end)return;let n=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.055),audioCtx.sampleRate),d=n.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(d.length*.17));let src=audioCtx.createBufferSource(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();src.buffer=n;f.type="highpass";f.frequency.value=1200;g.gain.value=.18;src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();awardTimers.push(setTimeout(tick,Math.max(38,110-(end-audioCtx.currentTime)*12)))};tick()}
+function announce(text,done){maleReporter(text,done)}
+function startAwardsCeremony(){if(state.awardsDone)return;state.awards=calculateSeasonAwards();awardStage=0;clearAwardTimers();happyMusic();$("awardTeamPhoto").style.display="none";$("awardReveal").innerHTML='<p>Good evening, everyone. Please take your seats. Tonight we honor the players and coaches who made this season unforgettable.</p><p class="award-presenter">The presenter is at the podium. The nominees are seated with their teams.</p>';$("awardNext").textContent="BEGIN CEREMONY";$("awardNext").disabled=false;$("awardsCeremony").classList.add("show");announce("Ladies and gentlemen, welcome to the NFL Awards! Tonight, we celebrate the greatest players in football! Please welcome our award winners!")}
+function crowdCheer(){applause();ensureAudio();if(!audioCtx)return;[0,.18,.36,.55].forEach((d,i)=>awardTimers.push(setTimeout(()=>{if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(1250+i*170,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(1900+i*120,audioCtx.currentTime+.22);g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.045,audioCtx.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.3);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.31)},d*1000)))}
+function awardSpeech(title,winner){let p=winner&&winner.player,t=winner&&winner.team;if(!p){$("awardReveal").innerHTML=`<div class="award-kicker">${title}</div><h2>No eligible winner this season</h2><p>The presenter thanks the nominees.</p>`;crowdCheer();return}if(t.id===state.team)addTrophy(title,p.name+" · "+t.name,"🏆");let st=p.stats||{};$("awardReveal").innerHTML=`<div class="award-kicker">${title}</div><h2>🏆 ${p.name.toUpperCase()} 🏆</h2><p>${t.name} · ${p.pos} · ${p.ovr} OVR</p><p>Season: ${st.passYds||0} pass yds, ${st.passTD||0} pass TD, ${st.rushYds||0} rush yds, ${st.recYds||0} rec yds, ${st.tackles||0} tackles, ${st.sacks||0} sacks, ${st.ints||0} INT</p><p class="award-presenter">The winner walks to the stage and gives a short acceptance speech.</p>`;announce("The "+title+" award goes to "+p.name+" of the "+t.name+". Congratulations. Thank you to your teammates, coaches, and everyone who made this season possible.",()=>crowdCheer())}
+function advanceAwards(){let a=state.awards||calculateSeasonAwards();awardStage++;let order=[{title:"COACH OF THE YEAR",coach:true},{title:"OFFENSIVE PLAYER OF THE YEAR",key:"opoy"},{title:"DEFENSIVE PLAYER OF THE YEAR",key:"dpoy"},{title:"OFFENSIVE ROOKIE OF THE YEAR",key:"oroy"},{title:"DEFENSIVE ROOKIE OF THE YEAR",key:"droy"},{title:"MOST VALUABLE PLAYER",key:"mvp",mvp:true}];if(awardStage>order.length){finishAwards();return}let item=order[awardStage-1];if(item.coach){let c=a.coach;if(c&&c.id===state.team)addTrophy("Coach of the Year","Best regular-season record","🥇");$("awardReveal").innerHTML=`<div class="award-kicker">${item.title}</div><h2>${c?c.name+" Head Coach":"No winner"}</h2><p>${c?c.w+"-"+c.l+" regular-season record · The best record in the league":"No coach award available"}</p><p class="award-presenter">The coach takes the stage to accept the honor.</p>`;announce("The Coach of the Year is "+(c?c.name:"the league's top coach")+". Please come to the stage.",()=>announce("I want to thank my players, the staff, and our fans. This award belongs to the whole organization.",()=>crowdCheer()));$("awardNext").textContent="NEXT AWARD";return}if(item.mvp){$("awardReveal").innerHTML='<div class="award-kicker">THE FINAL AWARD OF THE NIGHT</div><h2>THE MOST VALUABLE PLAYER</h2><p>Our presenter pauses, opens the final envelope, and looks out across the room.</p><p class="award-presenter">Presenter: “And now... the MVP. Drumroll, please.”</p>';$("awardNext").disabled=true;announce("And now, the most valuable player of the season. Drumroll, please.");drumroll();awardTimers.push(setTimeout(()=>{$("awardReveal").innerHTML='<div class="award-kicker">🥁 THE FINAL ENVELOPE 🥁</div><h2>THE MVP IS...</h2><p>The room falls silent. The presenter opens the envelope.</p>'},3200));awardTimers.push(setTimeout(()=>{awardSpeech(item.title,a.mvp);$("awardNext").disabled=false;$("awardNext").textContent="FINISH CEREMONY"},8200));return}awardSpeech(item.title,a[item.key]);$("awardNext").textContent="NEXT AWARD"}
+function skipAwards(){if(!state.awards)state.awards=calculateSeasonAwards();let a=state.awards;if(a.coach&&a.coach.id===state.team)addTrophy("Coach of the Year","Best regular-season record","🥇");[["Offensive Player of the Year",a.opoy],["Defensive Player of the Year",a.dpoy],["Offensive Rookie of the Year",a.oroy],["Defensive Rookie of the Year",a.droy],["League MVP",a.mvp]].forEach(([title,w])=>{if(w&&w.team.id===state.team)addTrophy(title,w.player.name,"🏆")});finishAwards()}
+function finishAwards(){clearAwardTimers();stopAwardMusicOnly();$("awardsCeremony").classList.remove("show");state.awardsDone=true;startPlayoffs()}
+
+function stopAwardMusicOnly(){if("speechSynthesis"in window)speechSynthesis.cancel();}
+function showSuperBowlWin(){stopAllSound();addTrophy("Super Bowl Champions","League title","🏆");$("ending").style.display="none";$("championTeamPhoto").style.setProperty("--team-color",league[state.team].color);$("championTeamPhoto").innerHTML=teamPhotoMarkup(league[state.team]);$("championMessage").textContent=league[state.team].name.toUpperCase()+" ARE THE SUPER CHAMPIONS!";$("superBowlWin").classList.add("show");happyMusic();applause();announce("Your team are the Super Bowl champions! Congratulations!",()=>applause())}
+function startPlayoffs(){if(state.phase!=="completed"||state.playoff)return;let qualified=standings().filter(t=>t.w>t.l).slice(0,7);if(!qualified.some(t=>t.id===state.team)){state.phase="eliminated";showEnding("SEASON OVER","YOU'LL GET IT NEXT SEASON","Your team did not finish in the top seven with a winning record. Better luck next season.");return}let seeds=qualified.map((t,i)=>({id:t.id,name:t.name,seed:i+1,ovr:t.strength}));state.playoff={round:0,currentGame:0,seeds,champion:null,rounds:[{name:"WILD CARD ROUND",games:[{a:seeds[1],b:seeds[6],winner:null},{a:seeds[2],b:seeds[5],winner:null},{a:seeds[3],b:seeds[4],winner:null}]},{name:"SEMIFINALS",games:[]},{name:"CHAMPIONSHIP",games:[]}],message:"Seven teams made it. The #1 seed has a bye. Simulate one game at a time."};state.phase="playoffs";activeTab="Playoffs";render()}
+function renderPlayoffBracket(){let p=state.playoff;let rounds=p.rounds.map((r,ri)=>`<div class="bracket-round"><h3>${r.name}</h3>${r.games.length?r.games.map((g,gi)=>{let done=!!g.winner,aw=done&&g.winner.id===g.a.id,bw=done&&g.winner.id===g.b.id;return `<div class="bracket-game"><div class="bracket-team ${aw?"winner":""}"><span>#${g.a.seed} ${g.a.name}</span><b>${done&&aw?"W":done?"L":""}</b></div><div class="bracket-team ${bw?"winner":""}"><span>#${g.b.seed} ${g.b.name}</span><b>${done&&bw?"W":done?"L":""}</b></div>${!done&&ri===p.round&&gi===p.currentGame?'<div class="game-next">NEXT GAME</div>':""}</div>`}).join(""):'<p class="muted">Matchups appear after the previous round.</p>'}</div>`).join("");let round=p.rounds[p.round],next=round&&round.games[p.currentGame];return `<h2>🏆 League Playoff Bracket</h2><p class="muted">${p.message}</p><div class="bracket-wrap">${rounds}</div>${p.champion?`<h2 class="good">🏆 ${p.champion} ARE THE CHAMPIONS!</h2>`:`<div class="field-note"><b>Next matchup</b><p>${next?`${next.a.name} vs. ${next.b.name}`:"Round complete"}</p><button onclick="simulatePlayoff()" ${next?"":"disabled"}>SIMULATE ONE GAME</button><p class="muted">One click simulates one matchup only.</p></div>`}`}
+function simulatePlayoff(){let p=state.playoff;if(!p||p.champion)return;let round=p.rounds[p.round],g=round.games[p.currentGame];if(!g)return;let chance=Math.max(.12,Math.min(.88,.5+(g.a.ovr-g.b.ovr)*.018+(g.a.id===state.team?0:g.b.id===state.team?0:0)));g.winner=Math.random()<chance?g.a:g.b;if(g.winner.id===state.team)addTrophy("Playoff Victory",`${round.name} win` ,"🏈");let loser=g.winner.id===g.a.id?g.b:g.a;if(loser.id===state.team){state.phase="eliminated";showEnding("PLAYOFF RUN OVER","YOU'LL GET IT NEXT SEASON","Your team has been eliminated from the playoffs. You'll get it next season.");return}p.message=`${g.winner.name} defeated ${loser.name}. One game completed.`;p.currentGame++;if(p.currentGame>=round.games.length){if(p.round===0){let winners=round.games.map(x=>x.winner);let finalists=[p.seeds[0],...winners].sort((a,b)=>a.seed-b.seed);let top=finalists[0],low=finalists[3],middle=finalists.slice(1,3);p.rounds[1].games=[{a:top,b:low,winner:null},{a:middle[0],b:middle[1],winner:null}];p.round=1;p.currentGame=0;p.message="Wild Card games are complete. The top seed joins the winners in the semifinals."}else if(p.round===1){let w=round.games.map(x=>x.winner);p.rounds[2].games=[{a:w[0],b:w[1],winner:null}];p.round=2;p.currentGame=0;p.message="Semifinals complete. The two winners meet in the championship."}else{p.champion=round.games[0].winner.name;state.champion=p.champion;state.phase="offseason";if(round.games[0].winner.id===state.team){showSuperBowlWin()}else{state.phase="eliminated";showEnding("PLAYOFF RUN OVER","YOU'LL GET IT NEXT SEASON",`${p.champion} won the championship. Your team was eliminated.`)}return}}render()}
+function render(){let t=league[state.team];$("teamName").textContent=t.name;$("record").textContent=`${t.w}-${t.l} · ${state.week} games played`;$("weekStat").textContent=`${state.week} / 18`;$("ovrStat").textContent=updateStrength(t);$("oddsStat").textContent=playoffChance()+"%";let tabs=["Home","Standings","Schedule","Roster","Stats","Trades","Playoffs"]; $("tabs").innerHTML=tabs.map(x=>`<button class="${activeTab===x?"active":""}" onclick="activeTab='${x}';render()">${x}</button>`).join("");let v=$("view");if(activeTab==="Home")v.innerHTML=renderHome();if(activeTab==="Standings")v.innerHTML=renderStandings();if(activeTab==="Schedule")v.innerHTML=renderSchedule();if(activeTab==="Roster")v.innerHTML=renderRoster();if(activeTab==="Stats")v.innerHTML=renderPlayerStats()+`<div class="panel">${renderTrophyCase()}</div>`;if(activeTab==="Trades"){v.innerHTML=renderTrades();updateTradePlayers()}if(activeTab==="Playoffs")v.innerHTML=state.playoff?renderPlayoffBracket():`<h2>Playoff Race</h2><p>The top seven teams in the whole league with winning records qualify after Week 18.</p><p>Your current chance: <b>${playoffChance()}%</b></p>${state.phase==="completed"?'<button class="gold" onclick="startAwardsCeremony()">SEASON AWARDS CEREMONY</button>':`<p class="muted">Finish all 18 games to see the final bracket.</p>`}`}
+populateTeamPicker();createLeague();$("teamPick").value="7";
+</script>
+</body>
+</html>
